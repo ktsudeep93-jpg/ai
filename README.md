@@ -72,13 +72,12 @@ The app normally opens at `http://localhost:8501`. Streamlit's sidebar provides 
 Stop the app and delete `canteen.db`; the next application start recreates and seeds the database.
 
 ## Screenshots
-Place screenshots in `assets/` and add links here:
-- Home Dashboard
-- Food Menu
-- Place Order
-- My Orders
-- Admin Order Management
-- Daily Sales Report
+- [Home Dashboard](assets/home.png)
+- [Food Menu](assets/food_menu.png)
+- [Place Order](assets/place_order.png)
+- [My Orders](assets/my_orders.png)
+- [Admin Order Management](assets/admin_orders.png)
+- [Daily Sales Report](assets/sales_report.png)
 
 ## Git and GitHub
 Create an empty repository on GitHub (do not add a README if this project README is being pushed).
