@@ -23,9 +23,16 @@ with database.get_connection() as conn:
 left, right = st.columns([2, 1])
 with left:
     st.subheader("Available menu")
+    search = st.text_input("Search menu", placeholder="Item name")
+    categories = sorted({item["category"] for item in menu})
+    category = st.selectbox("Category", ["All"] + categories)
     if not menu:
         st.info("No items are currently available.")
     for item in menu:
+        if search.strip().lower() not in item["item_name"].lower():
+            continue
+        if category != "All" and item["category"] != category:
+            continue
         with st.container(border=True):
             c1, c2, c3 = st.columns([3, 1, 1])
             c1.markdown(f"**{item['item_name']}**  \n{item['category']}")
@@ -88,6 +95,10 @@ with right:
                 st.error("Cart is empty.")
             else:
                 pickup = f"{pickup_date.isoformat()} {pickup_time.strftime('%H:%M')}"
+                pickup_datetime = datetime.combine(pickup_date, pickup_time)
+                if pickup_datetime <= datetime.now():
+                    st.error("Pickup date and time must be in the future.")
+                    st.stop()
                 try:
                     with database.get_connection() as conn:
                         conn.execute("BEGIN")
