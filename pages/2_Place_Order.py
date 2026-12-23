@@ -1,0 +1,115 @@
+import sys
+from pathlib import Path
+from datetime import datetime, time
+
+import streamlit as st
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import database
+
+st.set_page_config(page_title="Place Order", page_icon="🛒", layout="wide")
+st.title("🛒 Place a Pre-Order")
+
+if "cart" not in st.session_state:
+    st.session_state.cart = {}
+
+with database.get_connection() as conn:
+    menu = conn.execute(
+        "SELECT * FROM menu_items WHERE availability=1 ORDER BY category, item_name"
+    ).fetchall()
+
+left, right = st.columns([2, 1])
+with left:
+    st.subheader("Available menu")
+    if not menu:
+        st.info("No items are currently available.")
+    for item in menu:
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([3, 1, 1])
+            c1.markdown(f"**{item['item_name']}**  \n{item['category']}")
+            c2.markdown(f"### ₹{item['price']:.2f}")
+            qty = c3.number_input("Qty", 1, 20, 1, key=f"qty_{item['item_id']}")
+            if c3.button("Add", key=f"add_{item['item_id']}"):
+                if qty <= 0:
+                    st.error("Quantity must be positive.")
+                else:
+                    item_id = str(item["item_id"])
+                    st.session_state.cart[item_id] = st.session_state.cart.get(item_id, 0) + int(qty)
+                    st.success(f"Added {item['item_name']}.")
+
+with right:
+    st.subheader("Shopping cart")
+    if not st.session_state.cart:
+        st.caption("Your cart is empty.")
+    else:
+        cart_total = 0.0
+        for item_id, qty in list(st.session_state.cart.items()):
+            with database.get_connection() as conn:
+                item = conn.execute(
+                    "SELECT * FROM menu_items WHERE item_id=? AND availability=1", (item_id,)
+                ).fetchone()
+            if not item:
+                del st.session_state.cart[item_id]
+                continue
+            line = item["price"] * qty
+            cart_total += line
+            c1, c2 = st.columns([3, 1])
+            c1.write(f"{item['item_name']} × {qty}")
+            c2.write(f"₹{line:.2f}")
+            if c1.button("Remove", key=f"remove_{item_id}"):
+                del st.session_state.cart[item_id]
+                st.rerun()
+        st.markdown(f"### Total: ₹{cart_total:.2f}")
+
+        with st.form("checkout"):
+            customer_name = st.text_input("Student name")
+            usn = st.text_input("USN")
+            pickup_date = st.date_input("Pickup date", datetime.now().date())
+            pickup_time = st.time_input("Preferred pickup time", time(12, 30), step=900)
+            confirmed = st.form_submit_button("Confirm & place order", type="primary")
+
+        if confirmed:
+            if not customer_name.strip() or len(customer_name.strip()) < 2:
+                st.error("Enter a valid student name.")
+            elif not usn.strip():
+                st.error("USN is required.")
+            elif not st.session_state.cart:
+                st.error("Cart is empty.")
+            else:
+                pickup = f"{pickup_date.isoformat()} {pickup_time.strftime('%H:%M')}"
+                try:
+                    with database.get_connection() as conn:
+                        conn.execute("BEGIN")
+                        total = 0.0
+                        lines = []
+                        for item_id, qty in st.session_state.cart.items():
+                            item = conn.execute(
+                                "SELECT * FROM menu_items WHERE item_id=? AND availability=1",
+                                (item_id,),
+                            ).fetchone()
+                            if not item:
+                                raise ValueError("A cart item is unavailable.")
+                            if int(qty) <= 0:
+                                raise ValueError("Quantities must be positive.")
+                            total += item["price"] * int(qty)
+                            lines.append((item["item_id"], int(qty), item["price"]))
+                        cursor = conn.execute(
+                            """
+                            INSERT INTO orders (customer_name, usn, total_amount, status, pickup_time)
+                            VALUES (?, ?, ?, 'Pending', ?)
+                            """,
+                            (customer_name.strip(), usn.strip().upper(), total, pickup),
+                        )
+                        order_id = cursor.lastrowid
+                        conn.executemany(
+                            """
+                            INSERT INTO order_items (order_id, item_id, quantity, item_price)
+                            VALUES (?, ?, ?, ?)
+                            """,
+                            [(order_id, item_id, qty, price) for item_id, qty, price in lines],
+                        )
+                    st.session_state.cart = {}
+                    st.success(f"Order #{order_id} placed successfully! Pickup: {pickup}")
+                    st.balloons()
+                except Exception as exc:
+                    st.error(f"Order could not be placed: {exc}")
