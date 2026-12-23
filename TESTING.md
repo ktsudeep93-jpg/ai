@@ -17,6 +17,8 @@ Run the app and exercise the cases below. “Pass” requires the stated observa
 | TC-11 | Zero or negative quantity | Quantity rejected or constrained to minimum 1 | UI min 1; direct cart add guards |
 | TC-12 | Pickup scheduler | Date/time saved to order and shown in order views | Implemented |
 
+Pickup scheduler implementation: the checkout page collects a date and 15-minute-step time, combines them as `YYYY-MM-DD HH:MM`, stores the value in `orders.pickup_time`, and displays it in student and administrator views.
+
 ## Automated checks performed
 - Python compilation: passed.
 - Database initialization: passed.
