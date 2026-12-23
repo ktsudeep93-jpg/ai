@@ -6,8 +6,10 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
+import auth
 
 st.set_page_config(page_title="Place Order", page_icon="🛒", layout="wide")
+auth.require_role("student")
 st.title("🛒 Place a Pre-Order")
 
 if "cart" not in st.session_state:
@@ -62,10 +64,19 @@ with right:
         st.markdown(f"### Total: ₹{cart_total:.2f}")
 
         with st.form("checkout"):
-            customer_name = st.text_input("Student name")
-            usn = st.text_input("USN")
+            customer_name = st.text_input(
+                "Student name", value=st.session_state.get("student_name", "")
+            )
+            usn = st.text_input("USN", value=st.session_state.get("student_usn", "")).upper()
             pickup_date = st.date_input("Pickup date", datetime.now().date())
             pickup_time = st.time_input("Preferred pickup time", time(12, 30), step=900)
+            payment_method = st.selectbox(
+                "Payment method",
+                ["Cash at counter", "UPI", "Debit/Credit Card"],
+            )
+            st.caption(
+                "Payment method is recorded. This app does not process live card or UPI payments."
+            )
             confirmed = st.form_submit_button("Confirm & place order", type="primary")
 
         if confirmed:
@@ -95,10 +106,19 @@ with right:
                             lines.append((item["item_id"], int(qty), item["price"]))
                         cursor = conn.execute(
                             """
-                            INSERT INTO orders (customer_name, usn, total_amount, status, pickup_time)
-                            VALUES (?, ?, ?, 'Pending', ?)
+                            INSERT INTO orders (
+                                customer_name, usn, total_amount, status, pickup_time,
+                                payment_method, payment_status
+                            )
+                            VALUES (?, ?, ?, 'Pending', ?, ?, 'Pending')
                             """,
-                            (customer_name.strip(), usn.strip().upper(), total, pickup),
+                            (
+                                customer_name.strip(),
+                                usn.strip().upper(),
+                                total,
+                                pickup,
+                                payment_method,
+                            ),
                         )
                         order_id = cursor.lastrowid
                         conn.executemany(
@@ -109,7 +129,10 @@ with right:
                             [(order_id, item_id, qty, price) for item_id, qty, price in lines],
                         )
                     st.session_state.cart = {}
-                    st.success(f"Order #{order_id} placed successfully! Pickup: {pickup}")
+                    st.success(
+                        f"Order #{order_id} placed successfully! "
+                        f"Pickup: {pickup}. Payment: {payment_method}."
+                    )
                     st.balloons()
                 except Exception as exc:
                     st.error(f"Order could not be placed: {exc}")

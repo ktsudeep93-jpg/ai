@@ -6,8 +6,10 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
+import auth
 
 st.set_page_config(page_title="Sales Report", page_icon="📊", layout="wide")
+auth.require_role("admin")
 st.title("📊 Daily Sales Report")
 
 with database.get_connection() as conn:
@@ -22,7 +24,8 @@ with database.get_connection() as conn:
     ).fetchone()
     history = conn.execute(
         """
-        SELECT order_id, customer_name, usn, order_date, total_amount, status, pickup_time
+        SELECT order_id, customer_name, usn, order_date, total_amount, status, pickup_time,
+               payment_method, payment_status
         FROM orders ORDER BY order_date DESC
         """
     ).fetchall()

@@ -49,6 +49,10 @@ def init_db():
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(orders)").fetchall()}
         if "pickup_time" not in columns:
             conn.execute("ALTER TABLE orders ADD COLUMN pickup_time TEXT")
+        if "payment_method" not in columns:
+            conn.execute("ALTER TABLE orders ADD COLUMN payment_method TEXT")
+        if "payment_status" not in columns:
+            conn.execute("ALTER TABLE orders ADD COLUMN payment_status TEXT DEFAULT 'Pending'")
 
 
 def seed_menu():

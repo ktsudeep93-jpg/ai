@@ -5,8 +5,10 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
+import auth
 
 st.set_page_config(page_title="Admin Orders", page_icon="✅", layout="wide")
+auth.require_role("admin")
 st.title("✅ Admin Order Management")
 statuses = ["Pending", "Preparing", "Ready for Pickup", "Completed", "Cancelled"]
 
@@ -26,6 +28,7 @@ for order in orders:
         c1, c2, c3 = st.columns([2, 2, 2])
         c1.write(str(order["order_date"]))
         c2.write(f"Pickup: {order['pickup_time'] or 'Not scheduled'}")
+        c2.write(f"Payment: {order['payment_method'] or 'Not recorded'}")
         status_index = statuses.index(order["status"]) if order["status"] in statuses else 0
         new_status = c3.selectbox("Status", statuses, index=status_index, key=f"status_{order['order_id']}")
         with database.get_connection() as conn:

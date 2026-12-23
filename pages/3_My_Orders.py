@@ -5,10 +5,12 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
+import auth
 
 st.set_page_config(page_title="My Orders", page_icon="🧾", layout="wide")
+auth.require_role("student")
 st.title("🧾 My Orders")
-usn = st.text_input("Enter USN").strip().upper()
+usn = st.session_state.get("student_usn", "").strip().upper()
 
 if usn:
     with database.get_connection() as conn:
@@ -21,6 +23,7 @@ if usn:
         with st.expander(f"Order #{order['order_id']} — {order['status']} — ₹{order['total_amount']:.2f}", expanded=False):
             st.write(f"Placed: {order['order_date']}")
             st.write(f"Pickup: {order['pickup_time'] or 'Not scheduled'}")
+            st.write(f"Payment: {order['payment_method'] or 'Not recorded'} ({order['payment_status'] or 'Pending'})")
             with database.get_connection() as conn:
                 items = conn.execute(
                     """

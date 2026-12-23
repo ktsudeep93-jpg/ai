@@ -5,8 +5,10 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
+import auth
 
 st.set_page_config(page_title="Food Menu", page_icon="🍛", layout="wide")
+auth.require_role("admin")
 st.title("🍛 Food Menu")
 
 with st.form("add_item", clear_on_submit=True):

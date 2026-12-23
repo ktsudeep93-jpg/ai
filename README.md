@@ -22,10 +22,13 @@ Canteen queues waste student time and make demand difficult for administrators t
 ## Features
 Home dashboard, food menu management, shopping cart checkout, order tracking, admin status management, daily sales reporting, and an order pickup-time scheduler. Student-facing and admin-facing pages are provided.
 
+### Login and payment
+The application has separate Student and Administrator login options. The default development administrator credentials are `admin` / `admin123`; override them with `CANTEEN_ADMIN_USERNAME` and `CANTEEN_ADMIN_PASSWORD`. Checkout offers Cash at counter, UPI, and Debit/Credit Card. This implementation records the selected method but does not connect to a live payment gateway, so UPI/card transactions are not automatically charged.
+
 ## Database design
 `canteen.db` contains:
 - `menu_items(item_id, item_name, category, price, availability)`
-- `orders(order_id, customer_name, usn, order_date, total_amount, status, pickup_time)`
+- `orders(order_id, customer_name, usn, order_date, total_amount, status, pickup_time, payment_method, payment_status)`
 - `order_items(order_item_id, order_id, item_id, quantity, item_price)`
 
 `orders.order_id` is referenced by `order_items.order_id`, and `menu_items.item_id` is referenced by `order_items.item_id`. Foreign-key enforcement is enabled for connections. `pickup_time` is an additive enhancement field in `orders`, stored as `YYYY-MM-DD HH:MM` text, and does not alter the three required tables or relationships.
@@ -72,6 +75,7 @@ The app normally opens at `http://localhost:8501`. Streamlit's sidebar provides 
 Stop the app and delete `canteen.db`; the next application start recreates and seeds the database.
 
 ## Screenshots
+- [Role login](assets/login.png)
 - [Home Dashboard](assets/home.png)
 - [Food Menu](assets/food_menu.png)
 - [Place Order](assets/place_order.png)
