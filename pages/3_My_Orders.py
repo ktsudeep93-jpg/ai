@@ -7,9 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
 import auth
 
-st.set_page_config(page_title="My Orders", page_icon="🧾", layout="wide")
+st.set_page_config(page_title="My orders", page_icon=":material/receipt_long:", layout="wide")
 auth.require_role("student")
-st.title("🧾 My Orders")
+st.title("My orders", icon=":material/receipt_long:")
+st.caption("Track every order placed with your USN.")
 usn = st.session_state.get("student_usn", "").strip().upper()
 
 if usn:

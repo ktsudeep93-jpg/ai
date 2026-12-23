@@ -7,9 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
 import auth
 
-st.set_page_config(page_title="Food Menu", page_icon="🍛", layout="wide")
+st.set_page_config(page_title="Food menu", page_icon=":material/restaurant_menu:", layout="wide")
 auth.require_role("admin")
-st.title("🍛 Food Menu")
+st.title("Food menu", icon=":material/restaurant_menu:")
+st.caption("Maintain the dishes students can discover and pre-order.")
 
 with st.form("add_item", clear_on_submit=True):
     c1, c2, c3 = st.columns([2, 2, 1])

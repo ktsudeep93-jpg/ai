@@ -8,9 +8,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
 import auth
 
-st.set_page_config(page_title="Place Order", page_icon="🛒", layout="wide")
+st.set_page_config(page_title="Place order", page_icon=":material/shopping_cart:", layout="wide")
 auth.require_role("student")
-st.title("🛒 Place a Pre-Order")
+st.title("Place a pre-order", icon=":material/shopping_cart:")
+st.caption("Find a dish, add quantities, and schedule your pickup.")
 
 if "cart" not in st.session_state:
     st.session_state.cart = {}
@@ -20,9 +21,9 @@ with database.get_connection() as conn:
         "SELECT * FROM menu_items WHERE availability=1 ORDER BY category, item_name"
     ).fetchall()
 
-left, right = st.columns([2, 1])
+left, right = st.columns([2, 1], gap="large")
 with left:
-    st.subheader("Available menu")
+    st.subheader("Available menu", divider="orange")
     search = st.text_input("Search menu", placeholder="Item name")
     categories = sorted({item["category"] for item in menu})
     category = st.selectbox("Category", ["All"] + categories)
@@ -47,7 +48,7 @@ with left:
                     st.success(f"Added {item['item_name']}.")
 
 with right:
-    st.subheader("Shopping cart")
+    st.subheader("Shopping cart", divider="orange")
     if not st.session_state.cart:
         st.caption("Your cart is empty.")
     else:

@@ -15,7 +15,7 @@ def require_role(role):
 def student_login():
     name = st.text_input("Student name", key="login_student_name")
     usn = st.text_input("USN", key="login_student_usn")
-    if st.button("Student login", type="primary"):
+    if st.button("Student login", type="primary", icon=":material/login:", width="stretch"):
         if len(name.strip()) < 2 or not usn.strip():
             st.error("Enter a valid student name and USN.")
         else:
@@ -28,7 +28,7 @@ def student_login():
 def admin_login():
     username = st.text_input("Administrator username")
     password = st.text_input("Administrator password", type="password")
-    if st.button("Administrator login", type="primary"):
+    if st.button("Administrator login", type="primary", icon=":material/admin_panel_settings:", width="stretch"):
         expected_username = os.getenv("CANTEEN_ADMIN_USERNAME", "admin")
         expected_password = os.getenv("CANTEEN_ADMIN_PASSWORD", "admin123")
         if username == expected_username and password == expected_password:

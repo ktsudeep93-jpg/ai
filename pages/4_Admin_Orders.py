@@ -7,9 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
 import auth
 
-st.set_page_config(page_title="Admin Orders", page_icon="✅", layout="wide")
+st.set_page_config(page_title="Order management", page_icon=":material/fact_check:", layout="wide")
 auth.require_role("admin")
-st.title("✅ Admin Order Management")
+st.title("Order management", icon=":material/fact_check:")
+st.caption("Review customer details and move orders through pickup.")
 statuses = ["Pending", "Preparing", "Ready for Pickup", "Completed", "Cancelled"]
 
 with database.get_connection() as conn:

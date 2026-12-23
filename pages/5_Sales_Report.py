@@ -8,9 +8,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import database
 import auth
 
-st.set_page_config(page_title="Sales Report", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Sales report", page_icon=":material/analytics:", layout="wide")
 auth.require_role("admin")
-st.title("📊 Daily Sales Report")
+st.title("Daily sales report", icon=":material/analytics:")
+st.caption("Track today's performance and order history.")
 
 with database.get_connection() as conn:
     today = conn.execute(
