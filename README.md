@@ -84,6 +84,8 @@ Stop the app and delete `canteen.db`; the next application start recreates and s
 - [Daily Sales Report](assets/sales_report.png)
 
 ## Git and GitHub
+Repository: https://github.com/ktsudeep93-jpg/ai
+
 Create an empty repository on GitHub (do not add a README if this project README is being pushed).
 
 ```powershell
